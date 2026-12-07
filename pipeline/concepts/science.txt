@@ -1,0 +1,140 @@
+physics
+chemistry
+biology
+astronomy
+geology
+gravity
+energy
+atom
+molecule
+electron
+proton
+neutron
+quark
+photon
+neutrino
+black hole
+supernova
+galaxy
+nebula
+planet
+star
+comet
+asteroid
+solar system
+big bang
+dark matter
+dark energy
+relativity
+quantum mechanics
+thermodynamics
+entropy
+magnetism
+electricity
+radiation
+radioactivity
+nuclear fusion
+nuclear fission
+periodic table
+chemical reaction
+acid
+base
+catalyst
+polymer
+crystal
+plasma
+evolution
+natural selection
+genetics
+DNA
+RNA
+gene
+chromosome
+cell
+mitochondria
+photosynthesis
+ecosystem
+biodiversity
+microscope
+telescope
+laboratory
+experiment
+hypothesis
+scientific method
+theory
+observation
+measurement
+particle accelerator
+spectroscopy
+wavelength
+frequency
+speed of light
+momentum
+velocity
+acceleration
+force
+mass
+friction
+pressure
+temperature
+heat
+light
+sound wave
+electromagnetic field
+superconductor
+semiconductor
+isotope
+ion
+covalent bond
+oxidation
+combustion
+hydrogen
+helium
+carbon
+oxygen
+nitrogen
+gold
+uranium
+plate tectonics
+fossil
+mineral
+volcanology
+seismology
+meteorology
+climate science
+oceanography
+ecology
+botany
+zoology
+microbiology
+neuroscience
+biochemistry
+astrophysics
+cosmology
+paleontology
+exoplanet
+orbit
+eclipse
+moon
+sun
+Mars
+Jupiter
+Saturn
+Milky Way
+light year
+space telescope
+rocket science
+gravitational wave
+string theory
+Higgs boson
+antimatter
+absolute zero
+half-life
+pH scale
+enzyme
+protein
+bacteria
+virus
+fungus
+species
+mutation
