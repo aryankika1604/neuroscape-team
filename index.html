@@ -1,0 +1,140 @@
+<!doctype html>
+<!--
+  NeuroScape: look inside AI models.
+  CS460 Computer Graphics, UMass Boston, Fall 2026 final project.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroScape</title>
+  <meta name="description" content="Look inside AI models: a language model as a tower of layers, and the words that CLIP finds related to a word you pick.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23090e1a'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2378e5d7'/%3E%3Ccircle cx='7' cy='9' r='2' fill='%23b4a2ff'/%3E%3Ccircle cx='25' cy='22' r='2.5' fill='%23ffb879'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="lab">
+  <canvas id="scene" tabindex="0" aria-label="3D scene"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="cards" aria-live="polite"></div>
+  <button id="first-note" hidden></button>
+  <div id="floor-key" hidden></div>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <div class="brand"><b>NEUROSCAPE</b></div>
+    <nav id="tabs" role="tablist" aria-label="Views">
+      <button data-mode="llm" role="tab" class="active" title="Inside a small language model: one floor per layer">LLM Lab</button>
+      <button data-mode="explore" role="tab" title="Pick a word and see which words an image-and-text model finds related">Related words</button>
+    </nav>
+    <div id="search" class="map-only" role="search">
+      <input id="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Find a stored word" aria-label="Pick a word">
+      <div id="suggest" hidden></div>
+    </div>
+    <div class="top-actions">
+      <button id="more-text" title="Run the model on a sentence you type">Your text</button>
+      <span id="model-chip" class="chip map-only" title="Only needed for a phrase that is not a stored word. The CLIP text model (about 127 MB) is downloaded once, the first time you type such a phrase, and then cached by your browser. Add ?lite to the address for a 64 MB version that is less exact.">AI model: not loaded</span>
+      <button id="btn-reset" class="map-only" title="Clear the word and go back to the whole map (R)">Reset</button>
+      <div id="more-wrap">
+        <button id="btn-more" aria-haspopup="true" aria-expanded="false" title="Show the whole layer tower">Tower view</button>
+        <div id="more" role="menu" hidden>
+          <div id="more-tower" hidden></div>
+          <div class="more-head">Other views</div>
+          <button data-kind="space" role="menuitem" title="LLM Lab, the earlier view: tokens placed by a 3D projection of their states">Space view</button>
+        </div>
+      </div>
+      <button id="btn-present" title="Hide the controls and go full screen (P)">Present</button>
+      <button id="btn-help" title="What everything means, controls and credits" aria-label="Help">?</button>
+    </div>
+  </header>
+
+  <section id="words" class="map-only" hidden>
+    <div id="words-line" role="heading" aria-level="2">Pick a word. See what the AI thinks is related.</div>
+    <div id="words-chips" role="group" aria-label="Words to try"></div>
+    <nav id="words-trail" aria-label="The words you came from" hidden></nav>
+  </section>
+
+  <!-- the drawer of the LLM Lab (details of a clicked word) -->
+  <aside id="panel" hidden></aside>
+
+  <footer id="dock">
+    <!-- the control bar of the LLM Lab -->
+    <div id="context" hidden></div>
+    <div id="hint" class="map-only">Click a word to make it the middle · drag to turn · scroll to zoom · Esc clears the word</div>
+  </footer>
+
+  <aside id="labside" hidden></aside>
+  <nav id="ruler" aria-label="Floors of the tower" hidden></nav>
+  <div id="lenstable" hidden></div>
+  <div id="question" role="heading" aria-level="2" hidden></div>
+  <div id="caption" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div id="help" hidden>
+    <div class="sheet">
+      <button class="close" aria-label="Close">×</button>
+      <h2>NeuroScape</h2>
+      <p>Two ways to look inside AI models. Every number on screen comes from running the real model; nothing is made up.</p>
+
+      <h3>LLM Lab: the tower</h3>
+      <p>The tower is a small language model (Qwen3-0.6B) reading one sentence. Each <b>floor</b> is one of its 28 layers. Floor 0 is the words as typed; the top floor is its answer.</p>
+      <ul>
+        <li>The page opens on <b>Guess the next word</b> and rides up by itself to the floor where the answer appears. Any click, key or scroll stops the ride.</li>
+        <li><b>Where a word stands</b> means only three things: left to right is word order, up is the floor, depth is which sentence.</li>
+        <li><b>Bright, lifted word tiles</b> (close up) and <b>glow and line thickness</b> (whole tower): how much that word changed since the floor below.</li>
+        <li>That brightness and lift use one scale, set by the biggest change on floors 2 to 28. Floor 1 changes more than that, so it is drawn at full.</li>
+        <li><b>Amber tiles</b>: which earlier words the selected word looks at on this floor. The number in front of a tile is its exact share of that attention; a thin line joins it to the selected word. It is the average of 16 attention heads in this demo. Shares under 2% are not shown.</li>
+        <li>How amber a tile is, is relative to the strongest word other than the first on that floor. The printed percentages are exact.</li>
+        <li>The first word of a sentence takes a large share on most floors and is not lit.</li>
+        <li><b>The card</b> at the end of the sentence: the model’s best guess for the next word if it were read out on this floor, with up to two runner-ups. Only the top floor is its real answer. A small mark on the floor ruler shows where the top guess changes.</li>
+      </ul>
+      <p class="small"><b>Keep in mind.</b> Guesses on low floors are rough: the model was only trained to be read at the top. Attention shows where a word looks, not why the model answers as it does. Gliding between floors is animation; the model has no “floor 7.4”. The first word of a sentence behaves oddly in this model and is left out when the glow scale is set.</p>
+
+      <div class="cols">
+        <div>
+          <h3>Tower controls</h3>
+          <p><b>Your text</b>: enter one sentence and run the model. Select the top floor for its next-token predictions.</p>
+          <ul>
+            <li><kbd>scroll</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> one floor, <kbd>←</kbd> <kbd>→</kbd> next word</li>
+            <li><kbd>click</kbd> a word to select it, <kbd>drag</kbd> to turn</li>
+            <li><kbd>pinch</kbd> or <kbd>Ctrl</kbd>+<kbd>scroll</kbd> zoom</li>
+            <li><kbd>Space</kbd> play the ride with captions, <kbd>O</kbd> whole tower</li>
+            <li>any <kbd>click</kbd> or <kbd>key</kbd> stops the ride and gives you control</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Related words</h3>
+          <ul>
+            <li>Pick a word. It goes to the middle, and the 8 words the CLIP model finds most similar go around it.</li>
+            <li><b>Distance from the middle</b> is the measurement: the closer a word, the more similar. The rings mark 80%, 60%, 40%, 20% and 0%. The direction a word lies in means nothing.</li>
+            <li><b>The percentage</b> is the cosine similarity of the two stored vectors (512 numbers each), not a distance on the map.</li>
+            <li>The dim map behind the board is only a backdrop.</li>
+            <li><kbd>click</kbd> one of the 8 words to walk to it; the trail at the top goes back</li>
+            <li><kbd>/</kbd> search stored words, <kbd>Esc</kbd> clear the word, <kbd>R</kbd> reset</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Credits</h3>
+      <p class="small">Rendering: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT). LLM Lab model: <a href="https://huggingface.co/Qwen/Qwen3-0.6B-Base" target="_blank" rel="noopener">Qwen3-0.6B-Base</a> (Apache-2.0), run offline with PyTorch. Related words model: <a href="https://github.com/openai/CLIP" target="_blank" rel="noopener">OpenAI CLIP ViT-B/32</a> (MIT), run offline with PyTorch and, for typed phrases, in your browser with <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">transformers.js</a> (Apache-2.0). The supporting image data uses CC0 works from Wikimedia Commons; photos are hidden for this demo. Team details and credits are preserved in the repository README.</p>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="box">
+      <b>NEUROSCAPE</b>
+      <div class="bar"><i id="loadbar"></i></div>
+      <span id="loadmsg">Loading…</span>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

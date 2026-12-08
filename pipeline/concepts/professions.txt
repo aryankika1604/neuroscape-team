@@ -1,0 +1,135 @@
+doctor
+nurse
+surgeon
+dentist
+pharmacist
+veterinarian
+paramedic
+psychologist
+therapist
+teacher
+professor
+principal
+librarian
+tutor
+scientist
+physicist
+chemist
+biologist
+astronomer
+mathematician
+engineer
+software engineer
+programmer
+data scientist
+architect
+electrician
+plumber
+carpenter
+mechanic
+welder
+construction worker
+miner
+farmer
+fisherman
+gardener
+florist
+chef
+baker
+butcher
+waiter
+bartender
+barista
+cashier
+shopkeeper
+salesperson
+accountant
+banker
+economist
+lawyer
+judge
+police officer
+detective
+firefighter
+soldier
+sailor
+pilot
+astronaut
+flight attendant
+train conductor
+bus driver
+taxi driver
+truck driver
+delivery courier
+mail carrier
+journalist
+reporter
+editor
+writer
+novelist
+poet
+translator
+photographer
+painter
+sculptor
+illustrator
+graphic designer
+fashion designer
+tailor
+hairdresser
+barber
+makeup artist
+model
+actor
+film director
+musician
+dancer
+comedian
+magician
+athlete trainer
+lifeguard
+referee official
+politician
+president
+mayor
+diplomat
+ambassador
+king
+queen
+priest
+monk
+nun
+rabbi
+imam
+philosopher
+historian
+archaeologist
+geologist
+meteorologist
+zookeeper
+park ranger
+beekeeper
+shepherd
+blacksmith
+jeweler
+watchmaker
+locksmith
+janitor
+housekeeper
+babysitter
+nanny
+social worker
+volunteer
+entrepreneur
+manager
+secretary
+receptionist
+security guard
+spy
+pirate
+cowboy
+knight
+samurai
+ninja
+explorer
+inventor

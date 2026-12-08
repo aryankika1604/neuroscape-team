@@ -1,0 +1,147 @@
+chair
+table
+desk
+sofa
+bed
+pillow
+blanket
+mattress
+wardrobe
+bookshelf
+drawer
+mirror
+lamp
+light bulb
+candle
+clock
+alarm clock
+wristwatch
+window
+door
+key
+lock
+doorbell
+staircase
+carpet
+curtain
+vase
+picture frame
+cup
+mug
+glass
+plate
+bowl
+fork
+knife
+spoon
+chopsticks
+frying pan
+cooking pot
+kettle
+toaster
+microwave oven
+refrigerator
+oven
+dishwasher
+washing machine
+vacuum cleaner
+iron
+broom
+mop
+bucket
+sponge
+soap
+towel
+toothbrush
+toothpaste
+comb
+hairbrush
+razor
+shampoo
+toilet
+bathtub
+shower
+sink
+faucet
+trash can
+shirt
+t-shirt
+sweater
+jacket
+coat
+jeans
+trousers
+skirt
+dress
+suit
+tie
+scarf
+gloves
+hat
+cap
+socks
+shoes
+boots
+sandals
+belt
+sunglasses
+eyeglasses
+umbrella
+backpack
+handbag
+wallet
+suitcase
+coin
+banknote
+credit card
+pen
+pencil
+eraser
+notebook
+book
+newspaper
+magazine
+envelope
+stamp
+scissors
+tape
+glue
+stapler
+paper clip
+hammer
+screwdriver
+wrench
+pliers
+saw
+drill
+nail
+screw
+ladder
+rope
+chain
+toolbox
+flashlight
+matchbox
+lighter
+bottle
+jar
+tin can
+cardboard box
+plastic bag
+basket
+toy
+doll
+teddy bear
+balloon
+kite
+board game
+playing cards
+dice
+puzzle
+car
+truck
+bus
+train
+boat
+ship
+motorcycle

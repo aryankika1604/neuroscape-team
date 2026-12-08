@@ -1,0 +1,132 @@
+city
+town
+village
+suburb
+countryside
+capital city
+metropolis
+downtown
+neighborhood
+street
+avenue
+alley
+highway
+bridge
+tunnel
+harbor
+port
+airport
+train station
+bus stop
+subway station
+parking lot
+gas station
+shopping mall
+supermarket
+marketplace
+bazaar
+bank
+post office
+police station
+fire station
+courthouse
+city hall
+prison
+school
+university
+library
+bookstore
+church
+mosque
+temple
+synagogue
+monastery
+cemetery
+castle
+palace
+fortress
+lighthouse
+windmill
+farm
+barn
+ranch
+factory
+warehouse
+office building
+apartment building
+house
+cottage
+cabin
+mansion
+hotel
+hostel
+campsite
+amusement park
+playground
+zoo
+aquarium
+botanical garden
+city park
+plaza
+fountain
+monument
+ruins
+New York City
+London
+Paris
+Tokyo
+Rome
+Cairo
+Sydney
+Rio de Janeiro
+Mumbai
+Beijing
+Moscow
+Istanbul
+Venice
+Dubai
+Hong Kong
+San Francisco
+Boston
+Egypt
+India
+China
+Japan
+Brazil
+Italy
+France
+Greece
+Mexico
+Australia
+Iceland
+Sahara Desert
+Amazon rainforest
+Antarctica
+Himalayas
+Mount Everest
+Grand Canyon
+Niagara Falls
+Great Wall of China
+Eiffel Tower
+Statue of Liberty
+Taj Mahal
+Colosseum
+Pyramids of Giza
+Stonehenge
+Machu Picchu
+Great Barrier Reef
+North Pole
+equator
+continent
+country
+border
+frontier
+homeland
+tropical island
+ghost town
+space colony
+underwater city
+rooftop
+basement
+attic
+backyard
