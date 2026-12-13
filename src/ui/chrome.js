@@ -205,7 +205,6 @@ function initKeyboard(app) {
   window.addEventListener('keydown', (event) => {
     // keys typed into a field, and browser shortcuts, are left alone
     if (event.target.matches?.('input, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (['f', 'F', 'b', 'B', 'p', 'P'].includes(event.key)) return;
     const inLab = state.mode === 'llm';
     switch (event.key) {
       case 'f': case 'F':
