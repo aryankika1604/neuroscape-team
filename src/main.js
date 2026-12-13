@@ -32,11 +32,6 @@ function sleep(milliseconds) {
 /** Start the app: load the data, build everything, then open what the link asks for. */
 async function main() {
   const params = new URLSearchParams(location.search);
-  // Only the demo views can be opened by a link.
-  for (const name of [...params.keys()]) {
-    if (!['mode', 'select', 'floor', 'story', 'play'].includes(name)) params.delete(name);
-  }
-  if (params.get('mode') !== 'llm' && params.get('mode') !== 'explore') params.delete('mode');
   const data = await loadUniverse(showProgress);
   loadMessage.textContent = `${data.meta.nText.toLocaleString()} concepts · ${data.meta.nImage.toLocaleString()} images`;
 

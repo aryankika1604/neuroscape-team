@@ -510,7 +510,7 @@ export class TowerView {
     this._markSelectedWord(token);
     if (isClick) {
       this.stopStory();
-      this.drawerOpen = false;
+      this.drawerOpen = true;
       if (hit.layer !== this.floor) this.setFloor(hit.layer);
     }
   }
@@ -712,6 +712,8 @@ export class TowerView {
     if (tileToken >= 0) return { token: tileToken, layer: Math.round(this.scene.floor) };
     const sphere = this.scene.hit(this.picker.pick(x, y));
     if (sphere) return sphere;
+    const line = this._pickLine(x, y);
+    if (line >= 0) return { line };
     return null;
   }
 
@@ -918,7 +920,6 @@ export class TowerView {
 
   /** The other keys: play, the whole tower, the attention head, a second row, removing a head. Returns false if the key means nothing here. */
   _commandKey(event) {
-    if (['[', ']', 'c', 'C', 'Delete', 'Backspace'].includes(event.key)) return false;
     switch (event.key) {
       case ' ':
         if (event.target.matches?.('button')) return false;    // a focused button handles Space itself
@@ -1378,7 +1379,7 @@ export class TowerView {
   _exampleButtonsHtml() {
     let html = '';
     for (const example of this.lab.index?.examples ?? []) {
-      if (!example.button || example.id !== 'capital') continue;
+      if (!example.button) continue;
       const isCurrent = example.id === this.lab.exampleId;
       let classes = 'example';
       if (isCurrent) classes += ' active';
@@ -1397,7 +1398,7 @@ export class TowerView {
     }
     const entry = this.lab.exampleEntry();
     const name = entry ? entry.title : 'Your text';
-    return `<span id="tw-name" title="What is shown now.">${escapeHtml(name)}</span>`;
+    return `<span id="tw-name" title="What is shown now. More examples are in the More menu.">${escapeHtml(name)}</span>`;
   }
 
   /** What the Play button says it will do when the pointer rests on it. */
@@ -1426,7 +1427,7 @@ export class TowerView {
     const disabled = this.lab.busy ? ' disabled' : '';
     const runLabel = this.lab.busy ? 'Running…' : 'Run the model';
     return `<div class="row tower">
-        <textarea id="tw-text" rows="2" spellcheck="false" placeholder="Enter one sentence"></textarea>
+        <textarea id="tw-text" rows="2" spellcheck="false" placeholder="One sentence per line, up to ${this._maxSentences()}"></textarea>
         <button id="tw-run" class="primary"${disabled}>${runLabel}</button>
         <button id="tw-text-close" aria-label="Close" title="Close (Esc)">×</button>
       </div>`;
@@ -1434,7 +1435,7 @@ export class TowerView {
 
   /** How many typed sentences the model is run on. */
   _maxSentences() {
-    return 1;
+    return this.lab.server?.maxSentences ?? DEFAULT_MAX_SENTENCES;
   }
 
   /** Say what the buttons of the strip do. */
@@ -1474,10 +1475,6 @@ export class TowerView {
     }
     if (!sentences.length) {
       toast('Type at least one sentence.');
-      return;
-    }
-    if (sentences.length > 1) {
-      toast('Enter one sentence on a single line for this demo.');
       return;
     }
     this.lab.runCustom(sentences.slice(0, this._maxSentences()));

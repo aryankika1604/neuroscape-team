@@ -2,6 +2,7 @@
 <!--
   NeuroScape: look inside AI models.
   CS460 Computer Graphics, UMass Boston, Fall 2026 final project.
+  Libraries, models, images and the use of AI tools are credited in ATTRIBUTION.md.
 -->
 <html lang="en">
 <head>
@@ -36,19 +37,19 @@
     </nav>
     <div id="search" class="map-only" role="search">
       <input id="q" type="search" autocomplete="off" spellcheck="false"
-             placeholder="Find a stored word" aria-label="Pick a word">
+             placeholder="Type a word, or any phrase" aria-label="Pick a word">
       <div id="suggest" hidden></div>
     </div>
     <div class="top-actions">
-      <button id="more-text" title="Run the model on a sentence you type">Your text</button>
       <span id="model-chip" class="chip map-only" title="Only needed for a phrase that is not a stored word. The CLIP text model (about 127 MB) is downloaded once, the first time you type such a phrase, and then cached by your browser. Add ?lite to the address for a 64 MB version that is less exact.">AI model: not loaded</span>
       <button id="btn-reset" class="map-only" title="Clear the word and go back to the whole map (R)">Reset</button>
       <div id="more-wrap">
-        <button id="btn-more" aria-haspopup="true" aria-expanded="false" title="Show the whole layer tower">Tower view</button>
+        <button id="btn-more" aria-haspopup="true" aria-expanded="false" title="More ways to look at this example, and other views">More</button>
         <div id="more" role="menu" hidden>
           <div id="more-tower" hidden></div>
           <div class="more-head">Other views</div>
           <button data-kind="space" role="menuitem" title="LLM Lab, the earlier view: tokens placed by a 3D projection of their states">Space view</button>
+          <button id="more-text" role="menuitem" title="Run the model on a sentence you type">Your text</button>
         </div>
       </div>
       <button id="btn-present" title="Hide the controls and go full screen (P)">Present</button>
@@ -87,27 +88,32 @@
       <h3>LLM Lab: the tower</h3>
       <p>The tower is a small language model (Qwen3-0.6B) reading one sentence. Each <b>floor</b> is one of its 28 layers. Floor 0 is the words as typed; the top floor is its answer.</p>
       <ul>
-        <li>The page opens on <b>Guess the next word</b> and rides up by itself to the floor where the answer appears. Any click, key or scroll stops the ride.</li>
+        <li>The page opens on <b>Guess the next word</b> and rides up by itself to the floor where the answer appears. Any click, key or scroll stops the ride. <b>Same word, two meanings</b> shows one word in two sentences.</li>
         <li><b>Where a word stands</b> means only three things: left to right is word order, up is the floor, depth is which sentence.</li>
         <li><b>Bright, lifted word tiles</b> (close up) and <b>glow and line thickness</b> (whole tower): how much that word changed since the floor below.</li>
         <li>That brightness and lift use one scale, set by the biggest change on floors 2 to 28. Floor 1 changes more than that, so it is drawn at full.</li>
-        <li><b>Amber tiles</b>: which earlier words the selected word looks at on this floor. The number in front of a tile is its exact share of that attention; a thin line joins it to the selected word. It is the average of 16 attention heads in this demo. Shares under 2% are not shown.</li>
+        <li><b>Amber tiles</b>: which earlier words the selected word looks at on this floor. The number in front of a tile is its exact share of that attention; a thin line joins it to the selected word. It is the average of 16 attention heads unless you pick one. Shares under 2% are not shown.</li>
         <li>How amber a tile is, is relative to the strongest word other than the first on that floor. The printed percentages are exact.</li>
-        <li>The first word of a sentence takes a large share on most floors and is not lit.</li>
+        <li>The first word of a sentence takes a large share on most floors, so it gets a note (“62% resting on the first word”) and is not lit. Click the note to light it too.</li>
         <li><b>The card</b> at the end of the sentence: the model’s best guess for the next word if it were read out on this floor, with up to two runner-ups. Only the top floor is its real answer. A small mark on the floor ruler shows where the top guess changes.</li>
+        <li><b>Two rows</b> (“Same word, two meanings”, or Compare under More): a second sentence stands behind the first. Where both contain the same word, a meter between the two says how alike the model’s two versions of that word are on this floor, from 0% to 100%. On the whole tower the same number is the thickness of the bridge between them.</li>
+        <li><b>Remove a head</b>: the model is run again with one attention head switched off. The front row (“after”) is the new run; the row behind it (“before”) is the untouched run. One line gives the answer before and after.</li>
       </ul>
       <p class="small"><b>Keep in mind.</b> Guesses on low floors are rough: the model was only trained to be read at the top. Attention shows where a word looks, not why the model answers as it does. Gliding between floors is animation; the model has no “floor 7.4”. The first word of a sentence behaves oddly in this model and is left out when the glow scale is set.</p>
 
       <div class="cols">
         <div>
           <h3>Tower controls</h3>
-          <p><b>Your text</b>: enter one sentence and run the model. Select the top floor for its next-token predictions.</p>
           <ul>
             <li><kbd>scroll</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> one floor, <kbd>←</kbd> <kbd>→</kbd> next word</li>
-            <li><kbd>click</kbd> a word to select it, <kbd>drag</kbd> to turn</li>
+            <li><kbd>click</kbd> a word for details, <kbd>drag</kbd> to turn</li>
             <li><kbd>pinch</kbd> or <kbd>Ctrl</kbd>+<kbd>scroll</kbd> zoom</li>
             <li><kbd>Space</kbd> play the ride with captions, <kbd>O</kbd> whole tower</li>
             <li>any <kbd>click</kbd> or <kbd>key</kbd> stops the ride and gives you control</li>
+            <li><kbd>C</kbd> compare, <kbd>[</kbd> <kbd>]</kbd> attention head</li>
+            <li><kbd>click</kbd> an amber line, then <kbd>Delete</kbd>: remove that head</li>
+            <li><kbd>P</kbd> hide controls and go full screen, <kbd>Esc</kbd> back</li>
+            <li><b>More</b>: four more examples, the whole tower, a second sentence to compare, one attention head, runs with a head removed, and the Lab’s earlier Space view.</li>
           </ul>
         </div>
         <div>
@@ -116,14 +122,17 @@
             <li>Pick a word. It goes to the middle, and the 8 words the CLIP model finds most similar go around it.</li>
             <li><b>Distance from the middle</b> is the measurement: the closer a word, the more similar. The rings mark 80%, 60%, 40%, 20% and 0%. The direction a word lies in means nothing.</li>
             <li><b>The percentage</b> is the cosine similarity of the two stored vectors (512 numbers each), not a distance on the map.</li>
+            <li><b>Photos the AI matches</b>: up to three stored photos that match the word. They are not on the board, because words and photos are not on the same scale. Point at one for its credit.</li>
             <li>The dim map behind the board is only a backdrop.</li>
             <li><kbd>click</kbd> one of the 8 words to walk to it; the trail at the top goes back</li>
-            <li><kbd>/</kbd> search stored words, <kbd>Esc</kbd> clear the word, <kbd>R</kbd> reset</li>
+            <li><kbd>/</kbd> search, <kbd>Esc</kbd> clear the word, <kbd>R</kbd> reset, <kbd>B</kbd> bloom</li>
+            <li><kbd>F</kbd> fly mode: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move, <kbd>Q</kbd> <kbd>E</kbd> down and up, <kbd>drag</kbd> look, <kbd>Shift</kbd> faster</li>
+            <li>Any phrase can be typed into the search box. For a phrase that is not a stored word, the model runs in your browser; nothing is sent anywhere and nothing is saved.</li>
           </ul>
         </div>
       </div>
       <h3>Credits</h3>
-      <p class="small">Rendering: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT). LLM Lab model: <a href="https://huggingface.co/Qwen/Qwen3-0.6B-Base" target="_blank" rel="noopener">Qwen3-0.6B-Base</a> (Apache-2.0), run offline with PyTorch. Related words model: <a href="https://github.com/openai/CLIP" target="_blank" rel="noopener">OpenAI CLIP ViT-B/32</a> (MIT), run offline with PyTorch and, for typed phrases, in your browser with <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">transformers.js</a> (Apache-2.0). The supporting image data uses CC0 works from Wikimedia Commons; photos are hidden for this demo. Team details and credits are preserved in the repository README.</p>
+      <p class="small">Rendering: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT). LLM Lab model: <a href="https://huggingface.co/Qwen/Qwen3-0.6B-Base" target="_blank" rel="noopener">Qwen3-0.6B-Base</a> (Apache-2.0), run offline with PyTorch. Related words model: <a href="https://github.com/openai/CLIP" target="_blank" rel="noopener">OpenAI CLIP ViT-B/32</a> (MIT), run offline with PyTorch and, for typed phrases, in your browser with <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">transformers.js</a> (Apache-2.0). Images: CC0 works from Wikimedia Commons; point at a photo under the board to see its author and source. Full credits, including the use of AI tools: <a href="ATTRIBUTION.md" target="_blank" rel="noopener">ATTRIBUTION.md</a>. <a href="proposal/" target="_blank" rel="noopener">Original proposal</a>.</p>
     </div>
   </div>
 
