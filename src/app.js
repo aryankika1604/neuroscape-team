@@ -81,7 +81,6 @@ export class App {
     this.env = new Environment(u);
     this.cloud = new ConceptCloud(u, this.shared);
     this.images = new ImageCloud(u, this.shared, this.renderer);
-    this.images.mesh.visible = false;
     this.board = new Board(u.capacity);
     this.photoRow = new PhotoRow(u, this.camera, this.canvas);
     this.scene.add(this.env.group, this.board.mesh, this.images.mesh, this.cloud.mesh, this.photoRow.group);
@@ -250,7 +249,7 @@ export class App {
     state.selected = index;
     const vector = this.u.space.vec(index);
     state.neighbours = this.u.nearestWords(vector, NEIGHBOUR_COUNT, index);
-    state.photos = [];
+    state.photos = this.u.nearestPhotos(vector, PHOTO_COUNT);
     this._showBoard();
     bus.emit('select', index);
   }
@@ -388,7 +387,7 @@ export class App {
 
   /** Show or hide the map: its stars, its photos and its coloured clouds (the sky stays). */
   _showUniverse(isVisible) {
-    const parts = [this.cloud.mesh, this.env.nebulae];
+    const parts = [this.cloud.mesh, this.images.mesh, this.env.nebulae];
     for (const part of parts) part.visible = isVisible;
   }
 
