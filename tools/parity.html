@@ -1,0 +1,145 @@
+<!doctype html>
+<!--
+  Parity check: does CLIP running in this browser (transformers.js, quantized ONNX)
+  produce the same vectors as the offline PyTorch pipeline?
+  The fixture is written by pipeline/build.py. Open this page over http, not file://.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroScape parity check</title>
+  <style>
+    body { margin: 0; padding: 32px 16px; background: #090e1a; color: #eef3fc; font: 15px/1.5 system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; }
+    h1 { margin: 0 0 6px; letter-spacing: -.02em; }
+    p { color: #a6b5cc; }
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #26334a; }
+    th { color: #78e5d7; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    td.n { text-align: right; font-family: ui-monospace, monospace; }
+    .verdict { padding: 14px 18px; border-radius: 12px; background: #111a2b; border: 1px solid #26334a; font-weight: 600; }
+    .pass { color: #5ef0c8; } .fail { color: #ff8f8f; }
+  </style>
+</head>
+<body><main>
+  <h1>Browser parity check</h1>
+  <p>Embeds the fixture phrases with <code>Xenova/clip-vit-base-patch32</code> (half-precision weights, the app's default) in this browser and compares them with the vectors the Python pipeline produced with the original PyTorch weights. Pass: mean cosine ≥ 0.97 and every phrase ≥ 0.95. Add <code>?dtype=q8</code> to test the 8-bit “lite” weights instead.</p>
+  <div class="verdict" id="verdict">Downloading the text model (about 127 MB, cached afterwards)…</div>
+  <table><thead><tr><th>Phrase</th><th style="text-align:right">Single template</th><th style="text-align:right">Ensemble</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<script type="module">
+  import { AutoTokenizer, CLIPTextModelWithProjection } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+
+  const MODEL = 'Xenova/clip-vit-base-patch32';
+  const DTYPE = new URLSearchParams(location.search).get('dtype') ?? 'fp16';
+  const PASS_MEAN = 0.97;        // the average similarity must be at least this
+  const PASS_MINIMUM = 0.95;     // and so must the similarity of every single phrase
+  const verdict = document.getElementById('verdict');
+
+  /** A copy of the vector scaled to length 1: every number is divided by the length. */
+  function unit(vector) {
+    let length = 0;
+    for (const x of vector) length += x * x;
+    length = Math.sqrt(length);
+    const out = [];
+    for (const x of vector) out.push(x / length);
+    return out;
+  }
+
+  /** Dot product. For two vectors of length 1 this is their cosine similarity. */
+  function dot(a, b) {
+    let sum = 0;
+    for (let i = 0; i < a.length; i++) sum = sum + a[i] * b[i];
+    return sum;
+  }
+
+  /** The average of a list of numbers. */
+  function mean(values) {
+    let sum = 0;
+    for (const value of values) sum += value;
+    return sum / values.length;
+  }
+
+  /** Embed a list of texts with the model in this browser. Returns one unit vector per text. */
+  async function embed(tokenizer, model, texts) {
+    const { text_embeds } = await model(tokenizer(texts, { padding: true, truncation: true }));
+    const [rowCount, dim] = text_embeds.dims;         // one row of `dim` numbers per text
+    const vectors = [];
+    for (let r = 0; r < rowCount; r++) {
+      vectors.push(unit(text_embeds.data.subarray(r * dim, (r + 1) * dim)));
+    }
+    return vectors;
+  }
+
+  /**
+   * The ensemble vector of every phrase, made the same way as in the pipeline: put the phrase
+   * into every template, embed each sentence, add the unit vectors up and scale the sum to length 1.
+   */
+  async function embedEnsemble(tokenizer, model, fixture, single) {
+    const sums = [];       // one list of zeros per phrase, as long as a vector
+    for (let i = 0; i < fixture.strings.length; i++) sums.push(new Array(single[0].length).fill(0));
+    for (const template of fixture.templates) {
+      const sentences = fixture.strings.map((phrase) => template.replace('{}', phrase));
+      const vectors = await embed(tokenizer, model, sentences);
+      for (let i = 0; i < vectors.length; i++) {
+        for (let j = 0; j < vectors[i].length; j++) sums[i][j] += vectors[i][j];
+      }
+    }
+    const ensemble = [];
+    for (const sum of sums) ensemble.push(unit(sum));
+    return ensemble;
+  }
+
+  /** Cosine similarity of each vector with the one the pipeline stored for the same phrase. */
+  function cosines(vectors, expected) {
+    const result = [];
+    for (let i = 0; i < vectors.length; i++) result.push(dot(vectors[i], expected[i]));
+    return result;
+  }
+
+  /** One table cell. */
+  function cell(text, className) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    if (className) td.className = className;
+    return td;
+  }
+
+  /** One table row per phrase: the phrase and its two similarities. */
+  function showRows(phrases, cosSingle, cosEnsemble) {
+    const rows = document.getElementById('rows');
+    for (let i = 0; i < phrases.length; i++) {
+      const tr = document.createElement('tr');
+      tr.append(cell(phrases[i]), cell(cosSingle[i].toFixed(4), 'n'), cell(cosEnsemble[i].toFixed(4), 'n'));
+      rows.appendChild(tr);
+    }
+  }
+
+  /** Run the whole check and show the verdict. */
+  async function run() {
+    const fixture = await (await fetch('parity_fixture.json')).json();
+    const tokenizer = await AutoTokenizer.from_pretrained(MODEL);
+    const model = await CLIPTextModelWithProjection.from_pretrained(MODEL, { dtype: DTYPE, device: 'wasm' });
+
+    const single = await embed(tokenizer, model, fixture.strings);
+    const ensemble = await embedEnsemble(tokenizer, model, fixture, single);
+    const cosSingle = cosines(single, fixture.single);
+    const cosEnsemble = cosines(ensemble, fixture.ensemble);
+    showRows(fixture.strings, cosSingle, cosEnsemble);
+
+    const ok = mean(cosEnsemble) >= PASS_MEAN && Math.min(...cosEnsemble) >= PASS_MINIMUM;
+    verdict.textContent = `${ok ? 'PASS' : 'FAIL'} (${DTYPE}): ensemble mean cosine ${mean(cosEnsemble).toFixed(4)}, minimum ${Math.min(...cosEnsemble).toFixed(4)} (single template mean ${mean(cosSingle).toFixed(4)})`;
+    verdict.classList.add(ok ? 'pass' : 'fail');
+    window.parity = { ok, mean: mean(cosEnsemble), min: Math.min(...cosEnsemble) };
+  }
+
+  try {
+    await run();
+  } catch (err) {
+    verdict.textContent = `Could not run the check: ${err.message}`;
+    verdict.classList.add('fail');
+  }
+</script>
+</body>
+</html>

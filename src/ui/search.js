@@ -1,5 +1,5 @@
-// Search box: the stored words that match what is typed.
-// The demo does not offer the browser-model phrase row.
+// Search box: the stored words that match what is typed, and a last row that takes the
+// text exactly as typed. For that row the CLIP model runs in the browser.
 
 import { escapeHtml } from '../core/state.js';
 import { isImageKind } from '../scene/universe.js';
@@ -10,7 +10,7 @@ const MATCHES_SHOWN = 7;
 const HIDE_DELAY_MS = 120;           // the list stays a moment after the field loses focus, so a click on it still counts
 
 // The suggestions on screen, in order: [{ type: 'item', i } | { type: 'ai', query }].
-// `activeRow` is the highlighted one (-1 = none).
+// The last one is always "use it as typed". `activeRow` is the highlighted one (-1 = none).
 let rows = [];
 let activeRow = -1;
 
@@ -32,7 +32,7 @@ export function initSearch(app) {
       highlightActiveRow(box);
       event.preventDefault();
     } else if (event.key === 'Enter') {
-      // Enter takes the highlighted suggestion, or the last matching stored word
+      // Enter takes the highlighted suggestion; without one it takes the text as typed
       if (activeRow >= 0) chooseRow(app, input, box, activeRow);
       else chooseRow(app, input, box, rows.length - 1);
       event.preventDefault();
@@ -70,8 +70,9 @@ function renderSuggestions(app, input, box) {
   }
   rows = [];
   for (const index of matchingItems(app, query)) rows.push({ type: 'item', i: index });
+  rows.push({ type: 'ai', query });
   // an exact match is highlighted straight away, so Enter goes to it
-  const firstIsExact = rows.length > 0 && u.labels[rows[0].i].toLowerCase() === query.toLowerCase();
+  const firstIsExact = rows.length > 1 && u.labels[rows[0].i].toLowerCase() === query.toLowerCase();
   activeRow = firstIsExact ? 0 : -1;
 
   let html = '';
