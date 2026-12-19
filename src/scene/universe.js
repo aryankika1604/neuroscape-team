@@ -47,8 +47,8 @@ export class Universe {
     // The average vector of all texts and of all images (a new vector has its average subtracted).
     this.means = { text: data.means.subarray(0, meta.dim), image: data.means.subarray(meta.dim, 2 * meta.dim) };
 
-    // The map: where every item sits in 3D (made by UMAP in the pipeline), with room for typed phrases.
-    this.layouts = { umap: padded(data.umap, this.capacity, 3) };
+    // Both map layouts, with room for typed phrases.
+    this.layouts = { umap: padded(data.umap, this.capacity, 3), pca: padded(data.pca, this.capacity, 3) };
     this._createItemArrays();
     this._fillItemArrays();
 
@@ -269,7 +269,7 @@ export class Universe {
    * Add a phrase typed by the viewer. `vec` is its vector, already centred and of length 1;
    * `now` is the time of the frame loop, so the new star can pop in. Returns its item number.
    */
-  addPhrase(label, vec, now) {
+  addPhrase(label, vec, now, layout = 'umap') {
     const i = this.space.add(vec);
     // The map was built from the stored words, so the phrase is placed among the stored words
     // most similar to it (see place() in data/embeddings.js), a little off so it never sits on one.
@@ -280,6 +280,10 @@ export class Universe {
     const { pos, neighbours } = place(this.space, vec, this.layouts.umap, { skip: notAStoredWord, anchor: NEW_ITEM_ANCHOR });
     const position = [pos[0] + jitter(), pos[1] + jitter(), pos[2] + jitter()];
     this.layouts.umap.set(position, i * 3);
+    const pca = place(this.space, vec, this.layouts.pca, { skip: notAStoredWord, anchor: NEW_ITEM_ANCHOR }).pos;
+    const pcaPosition = [pca[0] + jitter(), pca[1] + jitter(), pca[2] + jitter()];
+    this.layouts.pca.set(pcaPosition, i * 3);
+    const visiblePosition = layout === 'pca' ? pcaPosition : position;
     const category = this._voteCategory(neighbours);
 
     this.count = this.space.count;
@@ -293,9 +297,9 @@ export class Universe {
     this.color.set([rgb.r, rgb.g, rgb.b], i * 3);
 
     // the new star appears at its place at once, without an animation
-    this.a.set(position, i * 3);
-    this.b.set(position, i * 3);
-    this.cur.set(position, i * 3);
+    this.a.set(visiblePosition, i * 3);
+    this.b.set(visiblePosition, i * 3);
+    this.cur.set(visiblePosition, i * 3);
     this.touch('a', 'b', 'color', 'kind', 'seed', 'birth', 'id');
     this.stamp++;
     this.moved = true;

@@ -52,12 +52,14 @@ kbd { background: #1b2940; border: 1px solid #34435e; border-radius: 5px; paddin
 #suggest .row.ai { border-top: 1px solid var(--line); color: var(--cyan); }
 .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 8px currentColor; background: currentColor; }
 .top-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.top-actions label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 #more-wrap { position: relative; }
 #more { position: absolute; top: calc(100% + 6px); right: 0; min-width: 150px; display: flex; flex-direction: column; gap: 2px; background: var(--card-solid); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
 #more button { text-align: left; border-color: transparent; background: transparent; }
 #more button:hover:not(:disabled) { border-color: var(--line); background: #1b2940; }
 /* what belongs to only one of the two tabs */
 body.lab .map-only { display: none !important; }
+body:not(.lab) .lab-only { display: none !important; }
 /* presentation mode: every control is hidden; the scene, its labels and captions stay */
 body.present #topbar, body.present #dock, body.present #ruler, body.present #panel,
 body.present #labside, body.present #lenstable { display: none !important; }
@@ -148,7 +150,6 @@ body.present #words-chips { display: none; }
 #help p, #help li { color: var(--muted); }
 #help ul { margin: 0; padding-left: 18px; }
 #help li { margin: 4px 0; }
-#help .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 #help .small { font-size: 12.5px; }
 #help .close { position: absolute; top: 12px; right: 12px; border: none; background: none; font-size: 22px; color: var(--muted); }
 [hidden] { display: none !important; }
@@ -156,7 +157,6 @@ body.present #words-chips { display: none; }
 @media (max-width: 900px) {
   #model-chip, #hint { display: none; }
   #panel { left: 12px; right: 12px; width: auto; top: auto; bottom: 150px; max-height: 38vh; }
-  #help .cols { grid-template-columns: 1fr; }
   #topbar { gap: 8px; padding: 10px; }
   .top-actions button { padding: 7px 9px; }
 }

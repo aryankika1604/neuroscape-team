@@ -140,10 +140,10 @@ def index():
     return FileResponse(ROOT / "index.html")
 
 
-@app.get("/ATTRIBUTION.md")
-def attribution():
+@app.get("/README.md")
+def readme():
     # Sent as plain text so the browser shows it and does not download it.
-    return FileResponse(ROOT / "ATTRIBUTION.md", media_type="text/plain; charset=utf-8")
+    return FileResponse(ROOT / "README.md", media_type="text/plain; charset=utf-8")
 
 
 def main():

@@ -27,6 +27,8 @@ export function initChrome(app) {
   initMoreMenu();
   initModeButtons(app);
   initResetButton(app);
+  byId('map-layout').addEventListener('change', (event) => app.setLayout(event.target.value));
+  bus.on('layout', (layout) => { byId('map-layout').value = layout; });
   initModelChip();
   initHelp();
   initPresentation();
@@ -98,6 +100,8 @@ function syncMode(app) {
   const tabs = byId('tabs');
 
   document.body.classList.toggle('lab', inLab);
+  if (!inLab) openMore(false);
+  byId('help').hidden = true;
   tabs.querySelector('[data-mode=llm]').classList.toggle('active', inLab);
   tabs.querySelector('[data-mode=explore]').classList.toggle('active', !inLab);
   const spaceView = inLab && app.lab.kind === 'space';
@@ -149,6 +153,7 @@ function initModelChip() {
 function initHelp() {
   const help = byId('help');
   byId('btn-help').addEventListener('click', () => { help.hidden = false; });
+  byId('btn-words-help').addEventListener('click', () => { help.hidden = false; });
   // a click on the dark area around the sheet, or on its close button, closes it
   help.addEventListener('click', (event) => {
     if (event.target === help || event.target.classList.contains('close')) help.hidden = true;
@@ -204,7 +209,7 @@ function handleEscape(app) {
 function initKeyboard(app) {
   window.addEventListener('keydown', (event) => {
     // keys typed into a field, and browser shortcuts, are left alone
-    if (event.target.matches?.('input, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target.matches?.('input, textarea, select') || event.metaKey || event.ctrlKey || event.altKey) return;
     const inLab = state.mode === 'llm';
     switch (event.key) {
       case 'f': case 'F':

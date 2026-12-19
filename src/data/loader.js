@@ -40,7 +40,7 @@ async function fetchCredits(meta) {
 
 /**
  * Download everything the Related words tab needs. `onProgress` is called with a number from 0 to 1
- * each time one more file has arrived. Returns { meta, emb, means, umap, credits }.
+ * each time one more file has arrived. Returns { meta, emb, means, umap, pca, credits }.
  */
 export async function loadUniverse(onProgress = () => {}) {
   // universe.json says how to read all the other files, so it comes first.
@@ -53,6 +53,7 @@ export async function loadUniverse(onProgress = () => {}) {
     emb: fetchNumbers('embeddings.f32', Float32Array),
     means: fetchNumbers('means.f32', Float32Array),
     umap: fetchNumbers('layout_umap.f32', Float32Array),
+    pca: fetchNumbers('layout_pca.f32', Float32Array),
     credits: fetchCredits(meta),
   };
   const names = Object.keys(downloads);
@@ -71,5 +72,6 @@ export async function loadUniverse(onProgress = () => {}) {
   const { count, dim } = meta;
   if (data.emb.length !== count * dim) throw new Error('embeddings.f32 does not match universe.json');
   if (data.umap.length !== count * 3) throw new Error('layout_umap.f32 does not match universe.json');
+  if (data.pca.length !== count * 3) throw new Error('layout_pca.f32 does not match universe.json');
   return data;
 }

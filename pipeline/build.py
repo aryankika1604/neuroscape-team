@@ -20,7 +20,7 @@ from sklearn.decomposition import PCA
 from sklearn.neighbors import NearestNeighbors
 
 from common import (
-    CACHE, CLIP_ID, DATA, PIPE, ROOT, TEMPLATE_SETS, centre, clip_images, clip_text,
+    CACHE, CLIP_ID, DATA, PIPE, TEMPLATE_SETS, centre, clip_images, clip_text,
     clip_text_layers, knn, l2, load_clip, load_concepts, purity,
 )
 
@@ -370,7 +370,7 @@ def write_universe(labels, manifest, category_info, item_categories, dimension,
 
 
 def write_parity_fixture(model, processor, image_count):
-    """Write tools/parity_fixture.json: known texts and images with the vectors
+    """Write data/parity_fixture.json: known texts and images with the vectors
     this pipeline gets for them (before centring). The browser/Node parity
     check computes the same vectors and compares."""
     single = clip_text(model, processor, PARITY_STRINGS, ["{}"])
@@ -389,7 +389,7 @@ def write_parity_fixture(model, processor, image_count):
         vectors = clip_images(model, processor, pictures)
         fixture["imageFiles"] = files
         fixture["images"] = np.round(vectors, 5).tolist()
-    (ROOT / "tools" / "parity_fixture.json").write_text(json.dumps(fixture))
+    (DATA / "parity_fixture.json").write_text(json.dumps(fixture))
 
 
 def print_summary(stats, text_count, image_count):

@@ -653,16 +653,19 @@ export class Lab {
     const trace = this.trace;
     const scene = this.scene;
     const attentionState = scene.attention.on ? 'on' : 'off';
-    const viewButtons = choiceButton('view', 'centred', scene.mode, 'Layer-normalised') + choiceButton('view', 'raw', scene.mode, 'Raw');
+    const viewButtons = choiceButton('view', 'centred', scene.mode, 'Adjusted scale') + choiceButton('view', 'raw', scene.mode, 'Original scale');
     const pathButtons = choiceButton('traj', 'selected', scene.trajMode, 'Path: selected') + choiceButton('traj', 'all', scene.trajMode, 'all');
-    const lensButton = choiceButton('lens', 'toggle', this.lensOpen ? 'toggle' : '', 'Logit-lens table');
+    const lensButton = choiceButton('lens', 'toggle', this.lensOpen ? 'toggle' : '', 'Guesses by layer');
     const attentionButtons = choiceButton('attn', 'off', attentionState, 'Off') + choiceButton('attn', 'on', attentionState, 'On');
     const headDisabled = scene.attention.on ? '' : 'disabled';
     this.side.innerHTML = `
+      <h3>Space view</h3>
+      <p>Each dot is a token: a word or part of a word. Colors show which sentence it belongs to.</p>
+      <p>Press Play to follow the dots through the model’s layers. Click a dot to explore it. Nearby dots have similar model states, but this 3D map only shows part of the picture.</p>
       <h3>Example</h3>
       <select id="lab-example">${this._exampleOptions()}</select>
       <div class="sentences">${this._sentenceLegend()}</div>
-      <p>${escapeHtml(trace.meta.note || '')}</p>
+      <details><summary>About this example</summary><p>${escapeHtml(trace.meta.note || '')}</p></details>
       <h3>View</h3>
       <div class="opts">
         <span class="seg" title="How each layer is placed in the shared projection">${viewButtons}</span>
@@ -671,15 +674,15 @@ export class Lab {
         <span class="seg"><button id="lab-frame" title="Fit every token in view. Double-click a token to zoom to its sentence.">Fit view</button></span>
         <span class="seg"><button id="lab-tower" title="Back to the tower: one floor per layer">Tower view</button></span>
       </div>
-      <h3>Attention</h3>
+      <h3>Attention links</h3>
       <div class="opts">
         <span class="seg">${attentionButtons}</span>
         <select id="lab-head" ${headDisabled} aria-label="Attention head">${this._headOptions()}</select>
       </div>
       <h3>Your text</h3>
       ${this._ownTextHtml()}
-      <p class="small" id="lab-caption"></p>
-      <p class="small">${escapeHtml(trace.meta.model)} · ${trace.L} layers · ${trace.H} heads · ${trace.meta.dim} dimensions. Every value shown comes from a real forward pass.</p>`;
+      <details><summary>How this map is made</summary><p class="small" id="lab-caption"></p>
+      <p class="small">${escapeHtml(trace.meta.model)} · ${trace.L} layers · ${trace.H} heads · ${trace.meta.dim} dimensions. Every value shown comes from a real forward pass.</p></details>`;
     this.side.hidden = false;
   }
 
@@ -727,7 +730,7 @@ export class Lab {
     }
     const disabled = this.busy ? ' disabled' : '';
     const label = this.busy ? 'Running…' : 'Run the model';
-    return `<textarea id="lab-text" rows="3" spellcheck="false" placeholder="One sentence per line, up to ${this.server.maxSentences}. To compare a word across contexts, put it after different words."></textarea><button id="lab-run" class="primary"${disabled}>${label}</button>`;
+    return `<textarea id="lab-text" rows="3" spellcheck="false" placeholder="Enter up to ${this.server.maxSentences} sentences, one per line."></textarea><button id="lab-run" class="primary"${disabled}>${label}</button>`;
   }
 
   /** The bottom bar: the layer slider and the play button. */
@@ -885,12 +888,12 @@ export class Lab {
     const layer = Math.round(this.layer);
     const token = trace.tokens[selected];
     const sentenceLength = trace.sentence(token.sentence).tokens.length;
-    const where = layer === 0 ? 'embeddings' : `after layer ${layer}`;
+    const where = layer === 0 ? 'before the first layer' : `after layer ${layer}`;
     const norm = trace.norm(layer, selected).toFixed(1);
     const meanNorm = trace.meanNorm(layer).toFixed(1);
     let offScaleNote = '';
     if (scene.offScale[selected]) {
-      offScaleNote = '. <span style="color:var(--warn)">Too far from the rest to draw to scale: shown at the edge.</span>';
+      offScaleNote = '<p style="color:var(--warn)">Too far from the rest to draw to scale: shown at the edge.</p>';
     }
     const cosButtonValue = this.centredCos ? 'raw' : 'centred';
     const cosButtonText = this.centredCos ? 'Showing: layer mean removed' : 'Showing: raw cosine';
@@ -900,14 +903,15 @@ export class Lab {
       <button class="x" aria-label="Close">×</button>
       <h2>${escapeHtml(showToken(token.text))}</h2>
       <div class="cat"><span class="dot" style="color:${sentenceColor(token.sentence)}"></span>sentence ${token.sentence + 1}, position ${token.pos + 1} of ${sentenceLength} · ${where}</div>
-      <p>State norm ${norm} (others average ${meanNorm})${offScaleNote}</p>
+      <details><summary>Token measurements</summary><p>State norm ${norm} (others average ${meanNorm})</p></details>
+      ${offScaleNote}
       ${this._attentionHtml(layer)}
-      <h3>Logit lens · next token if the model stopped here</h3>
+      <h3>Next-token guesses</h3>
       ${this._lensHtml(layer)}
       ${this._twinsHtml(layer)}
-      <h3>Most similar tokens at this layer</h3>${this._nearestHtml(layer)}
-      <div class="actions"><button data-cos="${cosButtonValue}">${cosButtonText} · switch</button></div>
-      <p class="small">Similarity is the cosine between ${trace.meta.dim}-dimensional hidden states, not distance in the 3D view.${cosNote}</p>`;
+      <h3>Similar tokens at this layer</h3><p class="small">Closer to 1 means more similar.</p>${this._nearestHtml(layer)}
+      <details><summary>Similarity settings</summary><div class="actions"><button data-cos="${cosButtonValue}">${cosButtonText} · switch</button></div>
+      <p class="small">Similarity is the cosine between ${trace.meta.dim}-dimensional hidden states, not distance in the 3D view.${cosNote}</p></details>`;
     this.panel.hidden = false;
     this._wirePanel();
     this.drawHeatmap();
@@ -943,9 +947,9 @@ export class Lab {
       const percent = (guess.p * 100).toFixed(1);
       rows += `<div class="nb static${hitClass}" style="color:${color}"><span class="dot"></span><span class="l">${text}</span><span class="s">${percent}%</span>${barHtml(guess.p)}</div>`;
     }
-    let note = 'The model’s own read-out applied early. A rough view: the model was only trained to be read at the last layer.';
+    let note = 'An early estimate from this layer, not the final prediction.';
     if (layer === trace.L) note = 'This is the model’s real output.';
-    else if (layer === 0) note = 'Read straight off the input embedding, before any layer has run.';
+    else if (layer === 0) note = 'Before the first layer: these are not predictions yet.';
     let actualLine = '';
     if (actual) {
       const text = escapeHtml(showToken(actual.text));
@@ -968,7 +972,7 @@ export class Lab {
       rows += `<div class="twin" data-i="${twin}"><span class="dot" style="color:${sentenceColor(sentence)}"></span>
         <span class="where">sentence ${sentence + 1}</span>${this._sparkline(selected, twin, layer)}<span class="s">${cosine}</span></div>`;
     }
-    return `<h3>Same token, other context · cosine by layer</h3>${rows}<p>Identical at layer 0, where only the token itself is known; any gap after that was put there by context.</p>`;
+    return `<h3>Same token, different sentences</h3>${rows}<p>These lines show how similarity changes across layers. Different surrounding words can change the same token’s state.</p>`;
   }
 
   /**
@@ -1117,7 +1121,7 @@ export class Lab {
     const selected = this.scene.selected;
     const sentence = selected >= 0 ? trace.tokens[selected].sentence : 0;
     this.lensEl.innerHTML = `
-      <div class="lens-head"><b>Logit lens</b> · sentence ${sentence + 1} <button class="x" aria-label="Close">×</button></div>
+      <div class="lens-head"><b>Guesses by layer</b> · sentence ${sentence + 1} <button class="x" aria-label="Close">×</button></div>
       <p>Each cell is the model’s top guess for the <i>next</i> token if it were read out at that layer. Brighter means more confident; a green outline means the guess matches the token that really follows. The top row is the real output.</p>
       <div class="scroll"><table><thead><tr><th></th>${this._lensTableHead(sentence)}</tr></thead><tbody>${this._lensTableBody(sentence)}</tbody></table></div>`;
     this.lensEl.hidden = false;

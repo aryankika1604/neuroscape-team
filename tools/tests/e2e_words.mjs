@@ -16,7 +16,7 @@
 // 0.2 or more), drawn as textured tiles in the 3D scene. No row when no photo passes.
 //
 // Old links: links written for the concept map that this tab replaced (Fusion, Lens, Layers,
-// UMAP/PCA, Honesty, the legend, the Tour) open the tab like a plain link, without errors.
+// Honesty, the legend, the Tour) open the tab like a plain link, without errors.
 //
 // A typed phrase: any text typed into the search box becomes the middle of the board. The
 // CLIP model runs in the browser for it (this part of the test downloads the model, so it
@@ -46,10 +46,10 @@ const MODEL_WAIT_MS = 180000;     // the model is downloaded the first time a ph
 // Links to things the concept map had and this tab does not have.
 const OLD_LINKS = [
   '?fusion=doctor,robot&alpha=0.5&ride=1', '?lens=past,future', '?mode=fusion', '?mode=lens', '?mode=layers&layer=4',
-  '?layer=4', '?layout=pca&honesty=1', '?cat=animals', '?tour=1', '?mode=explore&nointro=1',
+  '?layer=4', '?cat=animals', '?tour=1', '?mode=explore&nointro=1',
 ];
 // Files the concept map read and this tab does not need (they stay in data/ for the pipeline and its checks).
-const FILES_NOT_NEEDED = ['layout_pca.f32', 'layers.f32', 'knn.u16', 'trust_umap.f32', 'trust_pca.f32'];
+const FILES_NOT_NEEDED = ['layers.f32', 'knn.u16', 'trust_umap.f32', 'trust_pca.f32'];
 // Controls that were removed from the page.
 const REMOVED_CONTROLS = ['#legend', '#modes', '#btn-upload', '#btn-tour', '#btn-honesty', '#btn-fly', '#drop', '#file',
   '#more [data-mode=fusion]', '#more [data-mode=lens]', '[data-layout]'];
@@ -177,7 +177,7 @@ function lookAtBoard() {
   if (centre < 0) return report;
 
   // what the app shows
-  const home = universe.layouts.umap;
+  const home = universe.layouts[app.layout];
   report.neighbours = [];
   for (const neighbour of app.state.neighbours) {
     report.neighbours.push({
@@ -345,7 +345,7 @@ function lookAtPhotos(photoCutOff) {
   photos.sort((first, second) => similarities[second] - similarities[first]);
   report.fresh = photos.slice(0, 3);
   report.photosAtHome = true;
-  const home = universe.layouts.umap;
+  const home = universe.layouts[app.layout];
   for (const item of report.fresh) {
     if (universe.cur[item * 3] !== home[item * 3] || universe.stateArr[item] !== 0) report.photosAtHome = false;
   }
@@ -547,8 +547,9 @@ check('another word gets a board on the same scale', bicycleBoard.centre === 'bi
 await page.keyboard.press('Escape');
 await sleep(BOARD_SETTLE_MS);
 const cleared = await page.evaluate(() => {
-  const universe = window.neuroscape.u;
-  const home = universe.layouts.umap;
+  const app = window.neuroscape;
+  const universe = app.u;
+  const home = universe.layouts[app.layout];
   let allAtHome = true;
   for (let n = 0; n < universe.count * 3; n++) {
     if (universe.cur[n] !== home[n]) allAtHome = false;
@@ -690,14 +691,14 @@ const removed = await page.evaluate((selectors) => {
   }
   return { stillThere, partsStillThere, moreMenu: [...document.querySelectorAll('#more > button')].map((button) => button.textContent) };
 }, REMOVED_CONTROLS);
-check('Fusion, Lens, the Tour, Layers, UMAP/PCA, Honesty, Add image and the legend are gone from the page',
+check('Fusion, Lens, the Tour, Layers, Honesty, Add image and the legend are gone from the page',
   removed.stillThere.length === 0 && removed.partsStillThere.length === 0 && removed.moreMenu.join() === 'Space view,Your text', removed);
 let askedForOldFile = false;
 for (const name of FILES_NOT_NEEDED) {
   if (dataFilesAsked.includes(name)) askedForOldFile = true;
 }
 check('the page no longer downloads the files only the removed views used',
-  !askedForOldFile && dataFilesAsked.includes('embeddings.f32') && dataFilesAsked.includes('layout_umap.f32'), [...new Set(dataFilesAsked)]);
+  !askedForOldFile && dataFilesAsked.includes('embeddings.f32') && dataFilesAsked.includes('layout_umap.f32') && dataFilesAsked.includes('layout_pca.f32'), [...new Set(dataFilesAsked)]);
 
 // ------------------------------------------------------------ old links
 const oldLinkProblems = [];
@@ -712,7 +713,7 @@ for (const link of OLD_LINKS) {
     && seen.tab === 'Related words' && seen.line === THE_LINE && seen.chosen === START_WORDS[0];
   if (!fine) oldLinkProblems.push({ link, toastShown, mode, tab: seen.tab, line: seen.line, chosen: seen.chosen, errors: problems.slice(problemsBefore) });
 }
-check('ten old links to removed views open Related words with the first look: no error, no error message',
+check('old links to removed views open Related words with the first look: no error, no error message',
   oldLinkProblems.length === 0, oldLinkProblems);
 
 // ------------------------------------------------------------ Fly mode on the F key

@@ -39,8 +39,8 @@ Two ideas to know first:
 - Step 3: make two 3D layouts. PCA keeps the three directions in which the concepts differ most. UMAP tries to keep similar concepts close together. Both are fitted on the words only; the photos are placed into them afterwards.
 - For each layout a "trust" score is computed per point: how many of its true neighbours are still its neighbours in 3D.
 - Step 4: make one more layout for each layer inside the text model, going from the last layer down to the first. Each layer's layout starts from the one above it.
-- The web page now reads only the vectors, the UMAP layout, the atlas and the credits. The PCA layout, the per-layer layouts, the neighbour table and the trust scores were used by views that have been removed from the page. `build.py` still writes them and `validate.py` still checks them; the neighbour table is also what the board is checked against.
-- Step 5: write everything: the number arrays, one big picture with all photos as small tiles (the atlas), a larger preview of every photo, the credits, and `universe.json` with the labels and settings. It also writes `tools/parity_fixture.json`, a few known vectors used to check that the browser computes the same numbers.
+- The web page reads the vectors, both UMAP and PCA layouts, the atlas and the credits. The Layout selector switches the map with the existing morph animation. The per-layer layouts, the neighbour table and the trust scores were used by views that have been removed from the page. `build.py` still writes them and `validate.py` still checks them; the neighbour table is also what the board is checked against.
+- Step 5: write everything: the number arrays, one big picture with all photos as small tiles (the atlas), a larger preview of every photo, the credits, and `universe.json` with the labels and settings. It also writes `data/parity_fixture.json`, a few known vectors used to check that the browser computes the same numbers.
 - Idea to know first: 512 numbers cannot be drawn, so they are squeezed into 3. Something is always lost when doing that, which is why we store the true neighbours and the trust scores next to the layouts.
 - Second idea: every layout is shifted and scaled to the same size (nine in ten points within 100 units of the middle) and turned to face the same way as the others (`rotation_to_match`). This is what makes switching between layouts a small move and not a jump.
 - Running it again on the same computer gives exactly the same files, because every random choice uses a fixed seed.
@@ -284,7 +284,7 @@ Three ideas to know first:
 
 ### `src/data/loader.js`: loading the data files
 
-- `loadUniverse(onProgress)` fetches `data/universe.json`, then the vectors, the averages, the map (the UMAP layout) and the photo credits, and reports progress from 0 to 1 for the loading bar.
+- `loadUniverse(onProgress)` fetches `data/universe.json`, then the vectors, the averages, both map layouts (UMAP and PCA) and the photo credits, and reports progress from 0 to 1 for the loading bar.
 - `fetchDataFile` tries a download up to three times with a short wait in between, so one network hiccup does not break the page.
 - `fetchNumbers` turns a binary file into a `Float32Array`: the files are just long rows of numbers, and `universe.json` says how to read them.
 
@@ -300,7 +300,7 @@ Three ideas to know first:
 - `Universe` owns every per-item array: the vectors, the map positions, the colours, the kind (word, photo or typed phrase) and the state. The arrays have room for 192 typed phrases.
 - `morphTo(layout, seconds)` starts a move to other positions; `update(dt)` moves it forward each frame. `cur` is the same blend computed in JavaScript, for picking and labels.
 - `nearestWords(vector, count, leaveOut)` gives the most similar stored words, and `nearestPhotos(vector, count)` the stored photos at or above the 20% cut-off. Both use `_rank`, which ranks one kind of item at a time: similarities between a word and a photo are on a lower scale than between two words.
-- `addPhrase(label, vector, now)` puts a typed phrase in: `place` gives it a position on the map among its most similar words, and `_voteCategory` gives it the colour of the category of its 5 most similar words.
+- `addPhrase(label, vector, now, layout)` puts a typed phrase in: `place` gives it a position in both layouts among its most similar words, and `_voteCategory` gives it the colour of the category of its 5 most similar words.
 - `centroids()` gives the middle and the spread of each category; the nebulae and the region names use it.
 
 ### `src/scene/board.js`: the board
@@ -439,7 +439,7 @@ Three ideas to know first:
 
 ### `tools/parity.html`: do browser and pipeline agree?
 
-- A page for us, not for visitors. It embeds a few known phrases with the model in the browser and compares the result with the vectors the Python pipeline stored (`tools/parity_fixture.json`).
+- A page for us, not for visitors. It embeds a few known phrases with the model in the browser and compares the result with the vectors the Python pipeline stored (`data/parity_fixture.json`).
 - It shows the cosine similarity per phrase and passes if the mean is at least 0.97 and every phrase at least 0.95.
 
 ## The tests

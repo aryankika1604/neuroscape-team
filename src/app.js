@@ -51,6 +51,7 @@ export class App {
     this.resize = made.resize;
     this.updateScale = made.updateScale;
     this.u = new Universe(data);
+    this.layout = 'umap';
     this.state = state;                           // what is shown now (handy in the console and for the tests)
 
     // Uniforms shared by every material that draws universe items.
@@ -268,7 +269,7 @@ export class App {
   /** Move the neighbours onto the board, light them up and fly the camera to its viewing place. */
   _showBoard() {
     const u = this.u;
-    const layout = this.board.layoutFor(u.layouts.umap, state.selected, state.neighbours);
+    const layout = this.board.layoutFor(u.layouts[this.layout], state.selected, state.neighbours);
     u.morphTo(layout, BOARD_MORPH_SECONDS);
     this.board.show();
     this.photoRow.show(state.photos, this.board.centre);
@@ -300,7 +301,7 @@ export class App {
 
   /** Send the neighbours back to their places on the map and let the rings fade. */
   _hideBoard() {
-    this.u.morphTo(this.u.layouts.umap, BOARD_MORPH_SECONDS);
+    this.u.morphTo(this.u.layouts[this.layout], BOARD_MORPH_SECONDS);
     this.board.hide();
     this.photoRow.hide();
     this.labels.set('board', []);
@@ -356,10 +357,20 @@ export class App {
     }
     if (this.u.count >= this.u.capacity) throw new Error('there is no room for more phrases; reload the page to start again');
     const vector = await this.embed.text(phrase);
-    const index = this.u.addPhrase(phrase, vector, this.time);
+    const index = this.u.addPhrase(phrase, vector, this.time, this.layout);
     this.env.shockwave(index, this.u.categories[this.u.cats[index]].rgb);
     this.select(index);
     return index;
+  }
+
+  /** Switch the map layout while keeping the selected word and its similarity scores. */
+  setLayout(layout) {
+    if (layout !== 'umap' && layout !== 'pca') return;
+    if (layout === this.layout) return;
+    this.layout = layout;
+    if (state.selected >= 0) this._showBoard();
+    else this.u.morphTo(this.u.layouts[layout], BOARD_MORPH_SECONDS);
+    bus.emit('layout', layout);
   }
 
   // ------------------------------------------------------------------ tabs

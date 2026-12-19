@@ -9,9 +9,9 @@ import { initChrome, toast } from './ui/chrome.js';
 import { bus, state } from './core/state.js';
 
 // A link with one of these parameters names something on the Related words tab, so it opens that tab.
-const WORDS_PARAMS = ['select', 'q', 'fly'];
+const WORDS_PARAMS = ['select', 'q', 'fly', 'layout'];
 // Links written for the concept map that this tab replaced. They also open the tab, and nothing else.
-const OLD_MAP_PARAMS = ['fusion', 'alpha', 'ride', 'lens', 'layout', 'honesty', 'cat', 'tour'];
+const OLD_MAP_PARAMS = ['fusion', 'alpha', 'ride', 'lens', 'honesty', 'cat', 'tour'];
 // A link with one of these parameters asks for a particular state of the LLM Lab.
 const LAB_PARAMS = ['trace', 'floor', 'layer', 'token', 'head', 'cut', 'compare', 'view', 'table', 'paths', 'attn'];
 
@@ -82,7 +82,7 @@ function linkOpensMap(params) {
 /** True if the link itself says what the tab should show, so the page must not choose a word. */
 function namesAWord(params) {
   for (const name of WORDS_PARAMS) {
-    if (params.has(name)) return true;
+    if (name !== 'layout' && params.has(name)) return true;
   }
   return false;
 }
@@ -115,8 +115,9 @@ async function applyDeepLink(app, params) {
   }
 }
 
-/** The parameters of the Related words tab: select= (a stored word), q= (any phrase), fly=. */
+/** The parameters of the Related words tab: select= (a stored word), q= (any phrase), layout=, fly=. */
 async function applyWordsLink(app, params) {
+  if (params.has('layout')) app.setLayout(params.get('layout'));
   if (params.get('select')) {
     const index = app.u.find(params.get('select'));
     if (index >= 0) app.select(index);
