@@ -1,0 +1,290 @@
+{
+ "model": "Qwen/Qwen3-0.6B-Base",
+ "nLayers": 28,
+ "nHeads": 16,
+ "dim": 1024,
+ "examples": [
+  {
+   "id": "capital",
+   "title": "Guess the next word",
+   "question": "What word comes next?",
+   "sentences": [
+    "The capital of Japan is",
+    "The capital of France is",
+    "The Eiffel Tower is located in the city of"
+   ],
+   "button": true,
+   "twoRows": false,
+   "bytes": 174224,
+   "interventions": [
+    {
+     "file": "capital.x1-4.nst",
+     "layer": 1,
+     "head": 3,
+     "why": "lowers the answer most",
+     "before": {
+      "text": " Tokyo",
+      "p": 0.47141125798225403
+     },
+     "after": {
+      "text": " a",
+      "p": 0.13502450287342072
+     },
+     "beforeNow": 0.00043651970918290317
+    },
+    {
+     "file": "capital.x28-15.nst",
+     "layer": 28,
+     "head": 14,
+     "why": "raises the answer most",
+     "before": {
+      "text": " Tokyo",
+      "p": 0.47141125798225403
+     },
+     "after": {
+      "text": " Tokyo",
+      "p": 0.6353174448013306
+     },
+     "beforeNow": 0.6353510618209839
+    }
+   ]
+  },
+  {
+   "id": "bank",
+   "title": "Same word, two meanings",
+   "question": "How alike is \u201cbank\u201d in these two sentences?",
+   "sentences": [
+    "The fisherman sat on the river bank",
+    "She deposited the money in the bank",
+    "They opened an account at the bank"
+   ],
+   "button": true,
+   "twoRows": true,
+   "bytes": 177888,
+   "interventions": [
+    {
+     "file": "bank.x7-8.nst",
+     "layer": 7,
+     "head": 7,
+     "why": "lowers the answer most",
+     "before": {
+      "text": ",",
+      "p": 0.24208477139472961
+     },
+     "after": {
+      "text": " and",
+      "p": 0.24295006692409515
+     },
+     "beforeNow": 0.19843462109565735
+    },
+    {
+     "file": "bank.x1-15.nst",
+     "layer": 1,
+     "head": 14,
+     "why": "raises the answer most",
+     "before": {
+      "text": ",",
+      "p": 0.24208477139472961
+     },
+     "after": {
+      "text": ",",
+      "p": 0.2705104351043701
+     },
+     "beforeNow": 0.2705343961715698
+    }
+   ]
+  },
+  {
+   "id": "lookahead",
+   "title": "Same start, different last word",
+   "question": "",
+   "sentences": [
+    "The trophy did not fit in the suitcase because it was too big",
+    "The trophy did not fit in the suitcase because it was too small"
+   ],
+   "button": false,
+   "twoRows": false,
+   "bytes": 285360,
+   "interventions": [
+    {
+     "file": "lookahead.x14-7.nst",
+     "layer": 14,
+     "head": 6,
+     "why": "lowers the answer most",
+     "before": {
+      "text": ".",
+      "p": 0.3736196458339691
+     },
+     "after": {
+      "text": ".",
+      "p": 0.3154962360858917
+     },
+     "beforeNow": 0.3155350089073181
+    },
+    {
+     "file": "lookahead.x1-16.nst",
+     "layer": 1,
+     "head": 15,
+     "why": "raises the answer most",
+     "before": {
+      "text": ".",
+      "p": 0.3736196458339691
+     },
+     "after": {
+      "text": ".",
+      "p": 0.8719985485076904
+     },
+     "beforeNow": 0.8721020817756653
+    }
+   ]
+  },
+  {
+   "id": "repeat",
+   "title": "Continuing a pattern",
+   "question": "",
+   "sentences": [
+    "red blue green yellow red blue green yellow red blue",
+    "Monday Tuesday Wednesday Thursday Friday Saturday"
+   ],
+   "button": false,
+   "twoRows": false,
+   "bytes": 125256,
+   "interventions": [
+    {
+     "file": "repeat.x2-5.nst",
+     "layer": 2,
+     "head": 4,
+     "why": "lowers the answer most",
+     "before": {
+      "text": " green",
+      "p": 0.7543167471885681
+     },
+     "after": {
+      "text": ",",
+      "p": 0.16642870008945465
+     },
+     "beforeNow": 0.00037314745713956654
+    },
+    {
+     "file": "repeat.x1-4.nst",
+     "layer": 1,
+     "head": 3,
+     "why": "raises the answer most",
+     "before": {
+      "text": " green",
+      "p": 0.7543167471885681
+     },
+     "after": {
+      "text": " green",
+      "p": 0.9518154859542847
+     },
+     "beforeNow": 0.9518866539001465
+    },
+    {
+     "file": "repeat.x4-11.nst",
+     "layer": 4,
+     "head": 10,
+     "why": "the head in the story",
+     "before": {
+      "text": " green",
+      "p": 0.7543167471885681
+     },
+     "after": {
+      "text": " green",
+      "p": 0.7208495140075684
+     },
+     "beforeNow": 0.7209636569023132
+    }
+   ]
+  },
+  {
+   "id": "spring",
+   "title": "Spring: a season or a coil?",
+   "question": "",
+   "sentences": [
+    "The flowers bloom every spring",
+    "The mattress has a broken spring",
+    "Deer drank from the mountain spring"
+   ],
+   "button": false,
+   "twoRows": false,
+   "bytes": 128088,
+   "interventions": [
+    {
+     "file": "spring.x1-2.nst",
+     "layer": 1,
+     "head": 1,
+     "why": "lowers the answer most",
+     "before": {
+      "text": " and",
+      "p": 0.2864778935909271
+     },
+     "after": {
+      "text": ",",
+      "p": 0.32593750953674316
+     },
+     "beforeNow": 0.16408024728298187
+    },
+    {
+     "file": "spring.x1-14.nst",
+     "layer": 1,
+     "head": 13,
+     "why": "raises the answer most",
+     "before": {
+      "text": " and",
+      "p": 0.2864778935909271
+     },
+     "after": {
+      "text": " and",
+      "p": 0.3878711462020874
+     },
+     "beforeNow": 0.3878976106643677
+    }
+   ]
+  },
+  {
+   "id": "agreement",
+   "title": "\u201cis\u201d or \u201care\u201d?",
+   "question": "",
+   "sentences": [
+    "The dog near the trees",
+    "The dogs near the tree"
+   ],
+   "button": false,
+   "twoRows": false,
+   "bytes": 57064,
+   "interventions": [
+    {
+     "file": "agreement.x5-6.nst",
+     "layer": 5,
+     "head": 5,
+     "why": "lowers the answer most",
+     "before": {
+      "text": " is",
+      "p": 0.25632283091545105
+     },
+     "after": {
+      "text": " is",
+      "p": 0.21657174825668335
+     },
+     "beforeNow": 0.21659545600414276
+    },
+    {
+     "file": "agreement.x9-15.nst",
+     "layer": 9,
+     "head": 14,
+     "why": "raises the answer most",
+     "before": {
+      "text": " is",
+      "p": 0.25632283091545105
+     },
+     "after": {
+      "text": " is",
+      "p": 0.2919742166996002
+     },
+     "beforeNow": 0.2920084595680237
+    }
+   ]
+  }
+ ]
+}
