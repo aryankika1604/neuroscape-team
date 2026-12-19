@@ -7,6 +7,8 @@
 **[Try it in your browser](https://aryankika1604.github.io/neuroscape-team/)** · nothing to install · CS460 Computer Graphics, UMass Boston, Fall 2026
 
 > The web version runs on saved examples, so most of the project works right in the browser. To use **every** feature, including typing your own sentence and switching off any attention head, [run it on your computer](#all-features-on-your-computer).
+>
+> **Works best in Chrome.** In Safari the 3D picture sometimes does not show.
 
 ## Description
 
@@ -41,7 +43,7 @@ There are two ways to use NEUROSCAPE. The web version needs no setup. Running it
 
 ### Web version
 
-Open **https://aryankika1604.github.io/neuroscape-team/** in a modern browser. There is nothing to install.
+Open **https://aryankika1604.github.io/neuroscape-team/** in Chrome. There is nothing to install.
 
 ### All features, on your computer
 
@@ -215,6 +217,9 @@ For a file-by-file guide, read the [code tour](docs/CODE_TOUR.md). The [presente
 - Grow the Related words map beyond its 2,226 words and 612 photos.
 
 ## Common problems and solutions
+
+**Q: I see the words and menus, but the 3D picture is missing or black.**
+A: This sometimes happens in Safari. Open the page in Chrome. If you want to stay in Safari, try a hard reload with **Cmd + Shift + R**.
 
 **Q: The page stays on "Loading…" or says it could not load `data/universe.json`.**
 A: The wrong server is running, or the `data` folder is missing. Start the page with `python3 tools/serve.py` or `llm_server.py`, not with `python3 -m http.server`. If `data` is missing, see [Rebuilding the data](#rebuilding-the-data-optional).
